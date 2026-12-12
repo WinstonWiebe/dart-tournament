@@ -14,10 +14,10 @@ export default {
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
       if (url.pathname === "/api/status") {
-        return json({ configured: !!env.SPORTRADAR_API_KEY, accessLevel: level(env) }, 60);
+        return json({ configured: !!apiKey(env), accessLevel: level(env) }, 60);
       }
       if (url.pathname === "/api/match") {
-        if (!env.SPORTRADAR_API_KEY) return json({ found: false, error: "not_configured" }, 60);
+        if (!apiKey(env)) return json({ found: false, error: "not_configured" }, 60);
         const a = url.searchParams.get("a") || "", b = url.searchParams.get("b") || "";
         if (!a || !b) return json({ error: "a and b are required" }, 0, 400);
         return json(await matchDetail(env, ctx, a, b, url.searchParams.has("debug")), 15);
@@ -30,6 +30,8 @@ export default {
 };
 
 const level = (env) => env.SPORTRADAR_ACCESS_LEVEL || "trial";
+// The key's secret name: SPORTRADAR_API_KEY, or "sport-api" as it was added in the dashboard.
+const apiKey = (env) => env.SPORTRADAR_API_KEY || env["sport-api"] || "";
 
 function json(body, maxAge = 0, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -45,8 +47,8 @@ async function sr(env, ctx, path, ttl) {
   const cacheKey = new Request(clean);
   const hit = await cache.match(cacheKey);
   if (hit) return hit.json();
-  const res = await fetch(`${clean}?api_key=${encodeURIComponent(env.SPORTRADAR_API_KEY)}`, {
-    headers: { "x-api-key": env.SPORTRADAR_API_KEY, accept: "application/json" },
+  const res = await fetch(`${clean}?api_key=${encodeURIComponent(apiKey(env))}`, {
+    headers: { "x-api-key": apiKey(env), accept: "application/json" },
   });
   if (!res.ok) throw new Error(`Sportradar ${res.status} for ${path}`);
   const data = await res.json();
