@@ -11,6 +11,8 @@
   "routes": [
     { "pattern": "darts.wordswithwinston.com", "custom_domain": true }
   ],
+  // Keep variables added in the Cloudflare dashboard when deploying from GitHub.
+  "keep_vars": true,
   "vars": {
     // "trial" or "production", matching your Sportradar plan.
     "SPORTRADAR_ACCESS_LEVEL": "trial"
