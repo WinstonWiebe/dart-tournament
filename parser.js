@@ -53,8 +53,17 @@
       s = s.replace(/\{\{([^{}]*)\}\}/g, (m, inner) => {
         const p = splitParams(inner);
         const name = p[0].trim().toLowerCase();
-        if (/athlete|^sortname$/.test(name) && p.length > 1) {
-          return name === "sortname" ? p.slice(1, 3).join(" ") : p[1];
+        if (name === "sortname" && p.length > 1) return p.slice(1, 3).join(" ");
+        // Name-wrapping templates: {{PDCFlag|Luke Littler|avg=}}, {{PDCFlag|txt=Name|flag=POL}},
+        // {{flagathlete|[[Name]]|ENG}}. Plain {{flagicon|ENG}} has no name and is dropped.
+        if (/flag|athlete/.test(name) && p.length > 1) {
+          for (const arg of p.slice(1)) {
+            const m = arg.match(/^\s*(txt|name|player)\s*=([\s\S]*)$/i);
+            if (m && m[2].trim()) return m[2];
+          }
+          const pos = p.slice(1).filter((a) => !/^\s*[\w-]+\s*=/.test(a));
+          const cand = pos.find((a) => /[a-z]/.test(a) && !/^\s*[A-Z]{2,3}\s*$/.test(a));
+          return cand || "";
         }
         return "";
       });
