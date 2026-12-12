@@ -163,14 +163,42 @@
     renderRoute(rounds);
   }
 
+  // ---- Live match detail from the site's Worker (Sportradar) ----
+  const live = {};            // match id -> { detail, live, at, error }
+  let liveTimer = null;
+  async function loadLive(match) {
+    const [A, B] = match.sides;
+    if (!A.actual || !B.actual || location.protocol === "file:") return;
+    const cur = live[match.id];
+    if (cur && Date.now() - cur.at < (cur.live ? 25000 : 300000)) return;
+    live[match.id] = { ...(cur || {}), at: Date.now() };
+    try {
+      const res = await fetch(`/api/match?a=${encodeURIComponent(A.name)}&b=${encodeURIComponent(B.name)}`);
+      const data = await res.json();
+      live[match.id] = { detail: data.found ? data.detail : null, live: !!data.live, at: Date.now(), error: data.error || (data.found ? null : "not_found") };
+    } catch {
+      live[match.id] = { detail: null, at: Date.now(), error: "unreachable" };
+    }
+    render();
+  }
+
   // ---- Match page (#match-R-M) ----
   function renderRoute(rounds) {
     const m = location.hash.match(/^#match-(\d+)-(\d+)$/);
     const match = m && rounds[+m[1]] && rounds[+m[1]][+m[2]];
     document.body.classList.toggle("show-match", !!match);
+    clearTimeout(liveTimer);
     if (!match) return;
+    const lv = live[match.id];
+    if (lv && lv.detail) match.detail = lv.detail;
+    loadLive(match);
+    if (lv && lv.live) liveTimer = setTimeout(() => render(), 30000);
     MatchPage.render($("matchView"), {
       match, rounds, ROUNDS,
+      feedNote: !lv ? "" : lv.detail ? "Sets, legs and throws from Sportradar." :
+        lv.error === "not_configured" ? "Live match data isn't switched on yet." :
+        lv.error === "not_found" ? "Sportradar doesn't have this match yet." :
+        lv.error ? "Couldn't reach live match data." : "",
       seedOf: (n) => { const v = (feed && feed.seeds && feed.seeds[n]) || ""; return /^\d+$/.test(v) ? v : ""; },
       pickFor: (x) => (x.pickValid ? x.pick : null),
       onPick: (x, side) => { if (!side.name) return; if (picks[x.id] === side.name) delete picks[x.id]; else picks[x.id] = side.name; save("picks", picks); render(); },

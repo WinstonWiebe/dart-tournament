@@ -1,0 +1,6 @@
+# Files that are not part of the website
+.git
+worker
+wrangler.jsonc
+.assetsignore
+README.md

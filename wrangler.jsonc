@@ -1,0 +1,18 @@
+{
+  // Oche: static site plus a small Worker that talks to Sportradar.
+  // The Sportradar key is a secret named SPORTRADAR_API_KEY, added in the Cloudflare dashboard.
+  "name": "dart-tournament",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "darts.wordswithwinston.com", "custom_domain": true }
+  ],
+  "vars": {
+    // "trial" or "production", matching your Sportradar plan.
+    "SPORTRADAR_ACCESS_LEVEL": "trial"
+  }
+}

@@ -32,6 +32,14 @@
       if (legsWon[0] !== legsWon[1] && (set.legs || []).length) s[legsWon[0] > legsWon[1] ? 0 : 1].sets++;
     }
     for (const p of s) p.avg = p.darts ? (p.points / p.darts) * 3 : null;
+    // Prefer the provider's own figures where it gives them.
+    (detail.stats || []).forEach((x, i) => {
+      if (!x) return;
+      if (x.avg != null) s[i].avg = x.avg;
+      if (x.n180 != null) s[i].n180 = x.n180;
+      if (x.hiCo != null) s[i].hiCo = x.hiCo;
+      if (x.coPct != null) s[i].coPct = x.coPct;
+    });
     return s;
   }
 
@@ -89,6 +97,7 @@
       ["140+ visits", ds && ds[0].n140, ds && ds[1].n140, true, true],
       ["100+ visits", ds && ds[0].n100, ds && ds[1].n100, true, true],
       ["Highest checkout", ds && (ds[0].hiCo || "–"), ds && (ds[1].hiCo || "–"), true, true],
+      ...(ds && (ds[0].coPct != null || ds[1].coPct != null) ? [["Checkout %", ds[0].coPct != null ? ds[0].coPct.toFixed(1) : null, ds[1].coPct != null ? ds[1].coPct.toFixed(1) : null, true, true]] : []),
     ];
     const statRow = ([label, a, b, , needsFeed]) => {
       const na = parseFloat(a), nb = parseFloat(b);
@@ -111,8 +120,9 @@
     let setsHtml;
     if (detail && (detail.sets || []).length) {
       setsHtml = detail.sets.map((set, si) => {
-        const lw = [0, 0];
+        let lw = [0, 0];
         (set.legs || []).forEach((l) => { if (l.winner === 0 || l.winner === 1) lw[l.winner]++; });
+        if (set.score) lw = set.score;
         const legs = (set.legs || []).map((l, li) => {
           const darts = (l.visits || []).filter((v) => v.p === l.winner).reduce((n, v) => n + ((v.darts && v.darts.length) || 3), 0);
           const co = (l.visits || []).find((v) => v.left === 0);
@@ -125,7 +135,7 @@
         }).join("");
         return `<div class="set">
           <div class="set-h"><b>Set ${si + 1}</b><span>${lw[0]}–${lw[1]}</span></div>
-          <div class="legs">${legs}</div>
+          <div class="legs">${legs || `<span class="muted">No leg detail for this set.</span>`}</div>
         </div>`;
       }).join("");
     } else {
@@ -137,7 +147,8 @@
 
     // ---- Throw by throw
     let throwsHtml;
-    if (detail && (detail.sets || []).length) {
+    const hasThrows = detail && (detail.sets || []).some((st) => (st.legs || []).some((l) => (l.visits || []).length));
+    if (hasThrows) {
       if (selectedLeg.key !== match.id) selectedLeg = { key: match.id, set: 0, leg: 0 };
       const leg = (detail.sets[selectedLeg.set] || {}).legs?.[selectedLeg.leg];
       if (leg) {
@@ -206,6 +217,7 @@
 
       <section class="card">
         <h2>Sets and legs</h2>
+        ${ctx.feedNote ? `<p class="muted feednote">${esc(ctx.feedNote)}</p>` : ""}
         <div class="sets">${setsHtml}</div>
       </section>
 
