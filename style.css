@@ -31,16 +31,32 @@ body {
   flex-direction: column;
 }
 
-/* Header */
-header {
-  display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: center; justify-content: space-between;
-  padding: 14px 20px; border-bottom: 1px solid var(--line); background: var(--bg);
+/* Banner */
+.banner {
+  position: relative; overflow: hidden; flex: none;
+  background: #0E1116; color: #FFFFFF;
+  border-bottom: 6px solid var(--red);
 }
-.brand { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.logo { height: 34px; width: auto; color: var(--text); flex: none; display: block; }
-.title { min-width: 0; padding-left: 16px; border-left: 1px solid var(--line); }
-h1 { margin: 0; font: 700 21px/1.05 var(--head); letter-spacing: .2px; }
-.status { color: var(--muted); font-size: 13px; margin-top: 3px; }
+.banner .board {
+  position: absolute; right: -70px; top: 50%; transform: translateY(-50%);
+  width: 340px; height: 340px; color: #262C36; pointer-events: none;
+}
+.banner-in {
+  position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 14px 32px;
+  padding: 28px 24px 26px; max-width: 1240px;
+}
+.banner-logo { display: block; color: #FFFFFF; flex: none; }
+.banner-logo svg { display: block; height: 64px; width: auto; }
+.banner-text { padding-left: 32px; border-left: 1px solid #2E343F; }
+.banner h1 { margin: 0; font: 700 clamp(26px, 3.4vw, 40px)/1.05 var(--head); letter-spacing: .2px; }
+.banner p { margin: 4px 0 0; color: #AEB6C2; font-size: 16px; }
+
+/* Toolbar */
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; justify-content: space-between;
+  padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.status { color: var(--muted); font-size: 13px; }
 .status.err { color: var(--red); }
 
 .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -158,6 +174,9 @@ input.rename { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 0
 .toast { position: fixed; bottom: 52px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; z-index: 60; }
 
 @media (max-width: 700px) {
-  .title { border-left: 0; padding-left: 0; }
-  .brand { flex-wrap: wrap; gap: 6px 14px; }
+  .banner-in { padding: 20px 16px; gap: 10px; }
+  .banner-logo svg { height: 44px; }
+  .banner-text { padding-left: 0; border-left: 0; flex-basis: 100%; }
+  .banner .board { width: 240px; height: 240px; right: -90px; }
+  .toolbar { padding: 10px 16px; }
 }

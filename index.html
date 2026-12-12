@@ -14,21 +14,34 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <a href="./" aria-label="Oche home">
-        <svg class="logo" viewBox="-4 -4 380 130" role="img" aria-label="Oche">
+  <section class="banner" aria-label="Oche">
+    <svg class="board" viewBox="0 0 400 400" aria-hidden="true">
+      <g fill="none" stroke="currentColor">
+        <circle cx="200" cy="200" r="190" stroke-width="2"/>
+        <circle cx="200" cy="200" r="150" stroke-width="18"/>
+        <circle cx="200" cy="200" r="105" stroke-width="2"/>
+        <circle cx="200" cy="200" r="70" stroke-width="14"/>
+        <circle cx="200" cy="200" r="34" stroke-width="2"/>
+      </g>
+      <circle cx="200" cy="200" r="16" fill="#E4002B"/>
+    </svg>
+    <div class="banner-in">
+      <a href="./" class="banner-logo" aria-label="Oche home">
+        <svg viewBox="-4 -4 380 130" role="img" aria-label="Oche">
           <g fill="none" stroke="currentColor" stroke-width="16"><circle cx="50" cy="50" r="42"/><path d="M193.7 20.3 A42 42 0 1 0 193.7 79.7"/></g>
           <circle cx="50" cy="50" r="13" fill="#E4002B"/>
           <g fill="currentColor"><rect x="226" y="0" width="16" height="100"/><rect x="282" y="0" width="16" height="100"/><rect x="226" y="42" width="72" height="16"/><rect x="314" y="0" width="16" height="100"/><rect x="314" y="0" width="58" height="16"/><rect x="314" y="42" width="50" height="16"/><rect x="314" y="84" width="58" height="16"/></g>
           <rect x="0" y="114" width="372" height="8" fill="#E4002B"/>
         </svg>
       </a>
-      <div class="title">
-        <h1>World Championship bracket</h1>
-        <div id="status" class="status">Loading…</div>
+      <div class="banner-text">
+        <h1>World Championship 2027</h1>
+        <p>Pick every match. Follow every set.</p>
       </div>
     </div>
+  </section>
+
+  <header class="toolbar">
     <div class="controls">
       <div class="seg" role="group" aria-label="Click mode">
         <button id="modePredict" class="on" title="Click a player to pick them to win">Predict</button>
@@ -62,6 +75,7 @@
         </div>
       </details>
     </div>
+    <div id="status" class="status">Loading…</div>
   </header>
 
   <div id="scoreboard" class="scoreboard"></div>
