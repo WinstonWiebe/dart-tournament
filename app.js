@@ -61,6 +61,13 @@
     return idx;
   }
 
+  // Detail is stored for the feed's player order; swap it to the bracket's order.
+  function flipDetail(d) {
+    const f = (x) => (x === 0 ? 1 : x === 1 ? 0 : x);
+    return { ...d, sets: (d.sets || []).map((set) => ({ ...set, legs: (set.legs || []).map((l) => ({
+      ...l, winner: f(l.winner), first: f(l.first), visits: (l.visits || []).map((v) => ({ ...v, p: f(v.p) })) })) })) };
+  }
+
   function compute() {
     const idx = buildIndex();
     const draw = [];
@@ -78,7 +85,7 @@
           if (prev.pickValid) return { name: prev.pick, actual: false };
           return { name: "", actual: false };
         });
-        const match = { r, m, id: key(r, m), sides, scores: [null, null], winner: null, live: false };
+        const match = { r, m, id: key(r, m), sides, scores: [null, null], avgs: [null, null], winner: null, live: false, detail: null };
 
         // Real result: from the feed, or entered by hand.
         if (sides[0].actual && sides[1].actual) {
@@ -86,6 +93,10 @@
           if (res) {
             const flip = norm(res.a) !== norm(sides[0].name);
             match.scores = flip ? [res.sb, res.sa] : [res.sa, res.sb];
+            match.avgs = flip ? [res.avgB ?? null, res.avgA ?? null] : [res.avgA ?? null, res.avgB ?? null];
+            // Set/leg/throw detail from a live data feed, when one is connected (see match.js).
+            const det = feed && feed.details && feed.details[[norm(sides[0].name), norm(sides[1].name)].sort().join("|")];
+            if (det) match.detail = flip ? flipDetail(det) : det;
             const bolds = flip ? [res.boldB, res.boldA] : [res.boldA, res.boldB];
             const need = Math.ceil(ROUNDS[r].bestOf / 2);
             if (match.scores[0] >= need) match.winner = sides[0].name;
@@ -149,7 +160,30 @@
     }
     renderScoreboard(rounds);
     renderStatus(rounds);
+    renderRoute(rounds);
   }
+
+  // ---- Match page (#match-R-M) ----
+  function renderRoute(rounds) {
+    const m = location.hash.match(/^#match-(\d+)-(\d+)$/);
+    const match = m && rounds[+m[1]] && rounds[+m[1]][+m[2]];
+    document.body.classList.toggle("show-match", !!match);
+    if (!match) return;
+    MatchPage.render($("matchView"), {
+      match, rounds, ROUNDS,
+      seedOf: (n) => { const v = (feed && feed.seeds && feed.seeds[n]) || ""; return /^\d+$/.test(v) ? v : ""; },
+      pickFor: (x) => (x.pickValid ? x.pick : null),
+      onPick: (x, side) => { if (!side.name) return; if (picks[x.id] === side.name) delete picks[x.id]; else picks[x.id] = side.name; save("picks", picks); render(); },
+    });
+  }
+  let lastHash = location.hash;
+  window.addEventListener("hashchange", () => {
+    const wasMatch = /^#match-/.test(lastHash), isMatch = /^#match-/.test(location.hash);
+    lastHash = location.hash;
+    render();
+    if (isMatch && !wasMatch) $("matchView").scrollTop = 0;
+    if (isMatch) window.scrollTo(0, 0);
+  });
 
   function renderMatch(match) {
     const slot = document.createElement("div");
@@ -158,6 +192,8 @@
     card.className = "match" + (match.live ? " live" : "");
     if (match.live) card.insertAdjacentHTML("beforeend", `<span class="tag">LIVE</span>`);
 
+    const rowsEl = document.createElement("div");
+    rowsEl.className = "rows";
     match.sides.forEach((side, s) => {
       const row = document.createElement("div");
       const cls = ["p"];
@@ -183,8 +219,16 @@
       } else {
         row.addEventListener("click", () => onPick(match, side));
       }
-      card.appendChild(row);
+      rowsEl.appendChild(row);
     });
+    card.appendChild(rowsEl);
+    const open = document.createElement("a");
+    open.className = "open";
+    open.href = "#match-" + match.id;
+    open.title = "Match stats";
+    open.setAttribute("aria-label", "Match stats: " + (match.sides[0].name || "TBD") + " v " + (match.sides[1].name || "TBD"));
+    open.textContent = "›";
+    card.appendChild(open);
     slot.appendChild(card);
     return slot;
   }

@@ -14,6 +14,11 @@ A bracket for the 128-player PDC World Darts Championship that you can play with
 
 Everything you change is saved in your browser only.
 
+## Match pages
+Click **›** on any match to open its page (`#match-ROUND-MATCH`, e.g. `#match-0-0`). It shows the set score, three-dart averages, a stats comparison, and each player's earlier results, all from Wikipedia.
+
+Set-by-set, leg-by-leg and throw-by-throw detail needs a paid live data feed (e.g. Sportradar or DartsAPI.com). The page already renders it: put it in `feed.details`, keyed by the two players' normalised names, in the shape described at the top of `match.js`.
+
 ## Running it
 No build step is needed. Open `index.html` in a browser. Pushing to `main` deploys to Cloudflare automatically.
 

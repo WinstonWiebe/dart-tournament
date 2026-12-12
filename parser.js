@@ -106,7 +106,12 @@
           const val = p.slice(eq + 1);
           rounds[r] = rounds[r] || [];
           const slot = (rounds[r][idx] = rounds[r][idx] || {});
-          if (kind === "team") { slot.name = cleanName(val); slot.bold = /'''/.test(val); }
+          if (kind === "team") {
+            slot.name = cleanName(val);
+            slot.bold = /'''/.test(val);
+            const avg = val.match(/\bavg\s*=\s*(\d+(?:\.\d+)?)/i); // three-dart average in {{PDCFlag|…|avg=}}
+            if (avg) slot.avg = parseFloat(avg[1]);
+          }
           else if (kind === "score") slot.score = parseScore(val);
           else slot.seed = cleanName(val);
         }
@@ -134,7 +139,10 @@
           if (A.seed && A.name) seeds[A.name] = A.seed;
           if (B.seed && B.name) seeds[B.name] = B.seed;
           if (isPlaceholder(A.name) || isPlaceholder(B.name)) continue;
-          results.push({ a: A.name, b: B.name, sa: A.score ?? null, sb: B.score ?? null, boldA: !!A.bold, boldB: !!B.bold });
+          results.push({
+            a: A.name, b: B.name, sa: A.score ?? null, sb: B.score ?? null,
+            boldA: !!A.bold, boldB: !!B.bold, avgA: A.avg ?? null, avgB: B.avg ?? null,
+          });
         }
       }
     }
