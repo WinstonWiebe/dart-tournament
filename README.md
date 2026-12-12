@@ -1,4 +1,8 @@
-# PDC World Darts Championship bracket
+# Oche
+
+Oche (said "ockey") is a darts site. Its first page is a bracket for the PDC World Darts Championship, live at https://darts.wordswithwinston.com. The brand guide, logo files and colours are in `brand/` (served at `/brand/`).
+
+## World Championship bracket
 
 A bracket for the 128-player PDC World Darts Championship that you can play with, and that updates itself with real results.
 
@@ -11,4 +15,6 @@ A bracket for the 128-player PDC World Darts Championship that you can play with
 Everything you change is saved in your browser only.
 
 ## Running it
-No build step is needed. Open `index.html` in a browser, or host the folder on GitHub Pages (Settings → Pages → deploy from branch).
+No build step is needed. Open `index.html` in a browser. Pushing to `main` deploys to Cloudflare automatically.
+
+`claude-page/` holds the version published as a Claude page; it uses the root `parser.js` and `style.css` when published.

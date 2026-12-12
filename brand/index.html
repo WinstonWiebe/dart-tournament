@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oche brand guide</title>
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+  <style>
+    :root { --red:#E4002B; --ink:#0E1116; --muted:#5D6673; --line:#D9DDE3; --band:#F4F5F7; }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.55 "Barlow", system-ui, sans-serif; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    h1, h2, h3 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-weight: 700; line-height: 1.05; margin: 0; }
+    h1 { font-size: clamp(40px, 7vw, 72px); }
+    h2 { font-size: 34px; margin-bottom: 18px; }
+    h3 { font-size: 20px; text-transform: uppercase; letter-spacing: .5px; }
+    p { margin: 0 0 12px; max-width: 64ch; }
+    .muted { color: var(--muted); }
+    a { color: #B80023; }
+    nav { border-bottom: 1px solid var(--line); }
+    nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    nav img { height: 28px; display: block; }
+    .hero { display: block; background: var(--ink); color: #fff; padding: 72px 0 64px; }
+    .hero img { width: min(520px, 100%); display: block; margin-bottom: 36px; }
+    .hero p { color: #C8CED6; font-size: 20px; }
+    section { padding: 64px 0; border-bottom: 1px solid var(--line); }
+    .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+    .tile { border: 1px solid var(--line); border-radius: 12px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .tile .art { height: 140px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--band); }
+    .tile .art.dark { background: var(--ink); }
+    .tile .art img { max-height: 90px; max-width: 80%; }
+    .sw { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+    .sw .chip { height: 120px; }
+    .sw div:last-child { padding: 14px 16px; }
+    .sw b { display: block; }
+    .sw code { color: var(--muted); font-size: 14px; }
+    .type-big { font: 700 clamp(48px, 9vw, 96px)/1 "Barlow Condensed", sans-serif; margin: 6px 0 12px; }
+    .type-body { font-size: 22px; }
+    .rules { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+    .rules ul { margin: 8px 0 0; padding-left: 20px; }
+    .rules li { margin-bottom: 6px; }
+    .do h3 { color: #00875A; } .dont h3 { color: var(--red); }
+    .voice { display: grid; gap: 12px; }
+    .voice div { background: var(--band); border-left: 4px solid var(--red); padding: 14px 18px; border-radius: 0 8px 8px 0; font-weight: 600; }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <nav><div class="wrap"><img src="logo.svg" alt="Oche"><a href="../">Open the bracket</a></div></nav>
+
+  <div class="hero">
+    <div class="wrap">
+      <img src="logo-white.svg" alt="Oche logo">
+      <h1>Step up to the line.</h1>
+      <p>Oche is a darts site for picking winners and following the big tournaments. The name is the line every player throws from, pronounced "ockey".</p>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Logo</h2>
+      <p class="muted">The O is a target with a red bull. The red bar underneath is the oche itself. Keep the full logo at least 24px tall, with clear space around it the height of the red bar times four.</p>
+      <div class="grid">
+        <div class="tile"><div class="art"><img src="logo.svg" alt=""></div><h3>Primary</h3><p class="muted">On white and light backgrounds. <a href="logo.svg" download>logo.svg</a></p></div>
+        <div class="tile"><div class="art dark"><img src="logo-white.svg" alt=""></div><h3>Reversed</h3><p class="muted">On ink or photos. <a href="logo-white.svg" download>logo-white.svg</a></p></div>
+        <div class="tile"><div class="art"><img src="mark.svg" alt=""></div><h3>App icon</h3><p class="muted">Favicon, home-screen and social avatar. <a href="mark.svg" download>mark.svg</a> · <a href="mark.png" download>mark.png</a></p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Colour</h2>
+      <p class="muted">Mostly white and ink, with red used sparingly for the one thing that matters on each screen: the logo bar, a live match, your champion.</p>
+      <div class="grid">
+        <div class="sw"><div class="chip" style="background:#E4002B"></div><div><b>Treble red</b><code>#E4002B</code></div></div>
+        <div class="sw"><div class="chip" style="background:#0E1116"></div><div><b>Ink</b><code>#0E1116</code></div></div>
+        <div class="sw"><div class="chip" style="background:#FFFFFF"></div><div><b>White</b><code>#FFFFFF</code></div></div>
+        <div class="sw"><div class="chip" style="background:#F4F5F7"></div><div><b>Chalk</b><code>#F4F5F7</code></div></div>
+        <div class="sw"><div class="chip" style="background:#00875A"></div><div><b>Board green</b><code>#00875A</code> · correct picks only</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Type</h2>
+      <div class="grid">
+        <div>
+          <h3 class="muted">Headings · Barlow Condensed Bold</h3>
+          <div class="type-big">180! Game on.</div>
+          <p class="muted">Titles, round names, scores and big numbers. Tight and upright, like a scoreboard.</p>
+        </div>
+        <div>
+          <h3 class="muted">Body · Barlow</h3>
+          <p class="type-body">Luke Littler beat Christian Kist 3–0 to reach the second round.</p>
+          <p class="muted">Player names, text and controls. Regular for reading, semibold for buttons.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Voice</h2>
+      <p class="muted">Talks like a mate at the board: short, confident, a bit of darts lingo, never shouty.</p>
+      <div class="voice">
+        <div>Your picks are in. Game on.</div>
+        <div>Seven from seven. That's a maximum.</div>
+        <div>Busted. Littler went out in round two.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap rules">
+      <div class="do"><h3>Do</h3><ul><li>Lead with white space and ink.</li><li>Use red for one focal point per screen.</li><li>Set numbers in Barlow Condensed.</li></ul></div>
+      <div class="dont"><h3>Don't</h3><ul><li>Stretch, rotate or recolour the logo.</li><li>Put the ink logo on dark backgrounds.</li><li>Use red for large background areas.</li></ul></div>
+    </div>
+  </section>
+
+  <footer><div class="wrap">Oche brand guide · v1</div></footer>
+</body>
+</html>

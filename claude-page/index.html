@@ -3,15 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PDC World Darts Championship bracket</title>
-  <meta name="claude:search" content="An interactive 128-player bracket for the PDC World Darts Championship. Click players to pick winners through to the final, see real results and live scores as they come in, and score your predictions round by round. Dark scoreboard-style knockout bracket, like a tournament pick'em or bracket challenge.">
+  <meta name="claude:search" content="An interactive 128-player bracket for the PDC World Darts Championship. Click players to pick winners through to the final, see real results and live scores as they come in, and score your predictions round by round. Clean white sports-style knockout bracket with a red target logo, like a tournament pick'em or bracket challenge.">
+  <title>Oche · World Darts Championship bracket</title>
+  <meta name="description" content="Oche: pick your winners for the PDC World Darts Championship and follow live results in an interactive 128-player bracket.">
+  <meta name="theme-color" content="#E4002B">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <div class="title">
-      <h1>PDC World Darts Championship</h1>
-      <div id="status" class="status">Loading…</div>
+    <div class="brand">
+      <a href="./" aria-label="Oche home">
+        <svg class="logo" viewBox="-4 -4 380 130" role="img" aria-label="Oche">
+          <g fill="none" stroke="currentColor" stroke-width="16"><circle cx="50" cy="50" r="42"/><path d="M193.7 20.3 A42 42 0 1 0 193.7 79.7"/></g>
+          <circle cx="50" cy="50" r="13" fill="#E4002B"/>
+          <g fill="currentColor"><rect x="226" y="0" width="16" height="100"/><rect x="282" y="0" width="16" height="100"/><rect x="226" y="42" width="72" height="16"/><rect x="314" y="0" width="16" height="100"/><rect x="314" y="0" width="58" height="16"/><rect x="314" y="42" width="50" height="16"/><rect x="314" y="84" width="58" height="16"/></g>
+          <rect x="0" y="114" width="372" height="8" fill="#E4002B"/>
+        </svg>
+      </a>
+      <div class="title">
+        <h1>World Championship bracket</h1>
+        <div id="status" class="status">Loading…</div>
+      </div>
     </div>
     <div class="controls">
       <div class="seg" role="group" aria-label="Click mode">

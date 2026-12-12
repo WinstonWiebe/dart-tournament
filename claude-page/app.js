@@ -127,7 +127,7 @@
       if (r === ROUNDS.length - 1) {
         const f = rounds[r][0];
         const champ = f.winner || (f.pickValid ? f.pick + " (your pick)" : "");
-        if (champ) col.insertAdjacentHTML("beforeend", `<div class="champion">🏆 ${esc(champ)}</div>`);
+        if (champ) col.insertAdjacentHTML("beforeend", `<div class="champion">${esc(champ)}</div>`);
       }
       el.appendChild(col);
     }
@@ -153,7 +153,8 @@
         if (match.winner) cls.push(match.winner === side.name ? "right" : "wrong");
       }
       row.className = cls.join(" ");
-      const seed = (feed && feed.seeds && feed.seeds[side.name]) || "";
+      const rawSeed = (feed && feed.seeds && feed.seeds[side.name]) || "";
+      const seed = /^\d+$/.test(rawSeed) ? rawSeed : ""; // numbered seeds only
       const score = match.scores[s] ?? "";
       row.innerHTML = `<span class="seed">${esc(seed)}</span><span class="name">${esc(side.name || "TBD")}</span>` +
         `<span class="mark"></span><span class="score">${esc(String(score))}</span>`;
