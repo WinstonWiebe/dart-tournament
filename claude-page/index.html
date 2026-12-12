@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PDC World Darts Championship bracket</title>
+  <meta name="claude:search" content="An interactive 128-player bracket for the PDC World Darts Championship. Click players to pick winners through to the final, see real results and live scores as they come in, and score your predictions round by round. Dark scoreboard-style knockout bracket, like a tournament pick'em or bracket challenge.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>PDC World Darts Championship</h1>
+      <div id="status" class="status">Loading…</div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Click mode">
+        <button id="modePredict" class="on" title="Click a player to pick them to win">Predict</button>
+        <button id="modeResult" title="Click a player to record them as the real winner">Enter results</button>
+      </div>
+      <select id="view" aria-label="Section">
+        <option value="all">Whole draw</option>
+        <option value="0">1st quarter</option>
+        <option value="1">2nd quarter</option>
+        <option value="2">3rd quarter</option>
+        <option value="3">4th quarter</option>
+        <option value="finals">Quarter-finals on</option>
+      </select>
+      <label class="zoom">Zoom <input id="zoom" type="range" min="0.4" max="1.3" step="0.05" value="1"></label>
+      <button id="pasteBtn">Paste update</button>
+      <details class="menu">
+        <summary>More</summary>
+        <div class="menu-body">
+          <button id="shareBtn">Share or import picks</button>
+          <hr>
+          <button id="clearPicks">Clear my picks</button>
+          <button id="clearManual">Clear entered results</button>
+          <button id="clearNames">Clear renamed players</button>
+          <p class="hint">Double-click a first-round name to rename it.</p>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <div id="scoreboard" class="scoreboard"></div>
+
+  <main id="scroller">
+    <div id="bracket" class="bracket"></div>
+  </main>
+
+  <footer>
+    Click a player to pick them. Your picks are saved in this browser only.
+  </footer>
+
+  <div id="pastePanel" class="overlay" hidden>
+    <div class="panel" role="dialog" aria-labelledby="pasteTitle">
+      <h2 id="pasteTitle">Paste the latest results</h2>
+      <ol>
+        <li>Open the tournament's <a href="https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship" target="_blank" rel="noopener">Wikipedia article</a>.</li>
+        <li>Click <b>Edit source</b> next to the Draw section (or on the whole page), select all and copy.</li>
+        <li>Paste it below. All players and scores fill in at once.</li>
+      </ol>
+      <textarea id="pasteText" placeholder="Paste the Wikipedia source text here" spellcheck="false"></textarea>
+      <div id="pasteMsg" class="msg"></div>
+      <div class="row">
+        <button data-close>Cancel</button>
+        <button id="pasteApply" class="primary">Load results</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sharePanel" class="overlay" hidden>
+    <div class="panel" role="dialog" aria-labelledby="shareTitle">
+      <h2 id="shareTitle">Share or import picks</h2>
+      <p>Copy your picks and send them to a friend, or paste a friend's picks below to load them. Importing replaces your current picks.</p>
+      <div class="row" style="justify-content:flex-start"><button id="copyPicks" class="primary">Copy my picks</button></div>
+      <textarea id="importText" placeholder="Paste picks here to import" spellcheck="false"></textarea>
+      <div id="shareMsg" class="msg"></div>
+      <div class="row">
+        <button data-close>Close</button>
+        <button id="importPicks">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

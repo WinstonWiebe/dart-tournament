@@ -1,0 +1,14 @@
+# PDC World Darts Championship bracket
+
+A bracket for the 128-player PDC World Darts Championship that you can play with, and that updates itself with real results.
+
+- **Live results:** the page pulls the draw and scores from the Wikipedia article (default: "2027 PDC World Darts Championship") every 2 minutes, straight from your browser. You can switch the article under **More**.
+- **Predict:** click a player to pick them to win. Your picks carry forward through later rounds, get ✓ or ✗ once the real result is in, and score 1, 2, 4… 64 points per round.
+- **Enter results:** if Wikipedia is slow, switch to this mode and click the real winners yourself.
+- **Rename:** double-click a first-round name to change it.
+- **Export / import** your picks under **More** to share them with friends.
+
+Everything you change is saved in your browser only.
+
+## Running it
+No build step is needed. Open `index.html` in a browser, or host the folder on GitHub Pages (Settings → Pages → deploy from branch).
