@@ -179,8 +179,10 @@ function competitorId(list, name) {
 
 // One player's record over the matches Sportradar lists for them (all events, most recent first).
 function playerForm(summaries, id) {
+  const yearAgo = new Date(Date.now() - 365 * 86400e3).toISOString();
   const done = summaries
     .filter((sm) => isClosed(sm.sport_event_status) && (sm.sport_event?.competitors || []).some((c) => c.id === id))
+    .filter((sm) => String(sm.sport_event?.start_time || "") >= yearAgo)
     .sort((x, y) => String(y.sport_event?.start_time || "").localeCompare(String(x.sport_event?.start_time || "")));
   let won = 0, avgSum = 0, avgN = 0, n180 = 0, n180Matches = 0, hiCo = null, co = 0, coTries = 0;
   const recent = [];
@@ -236,8 +238,10 @@ async function form(env, ctx, a, b) {
   }
   let h2h = null;
   try {
-    const { last_meetings, summaries: sms } = await sr(env, ctx, `competitors/${ids[0]}/versus/${ids[1]}/summaries.json`, 21600);
-    const meetings = (last_meetings?.results || sms || []).filter((sm) => isClosed(sm.sport_event_status));
+    const v = await sr(env, ctx, `competitors/${ids[0]}/versus/${ids[1]}/summaries.json`, 21600);
+    const pickList = (x) => (Array.isArray(x) ? x : x && (x.results || x.summaries || x.sport_events)) || [];
+    const meetings = [...pickList(v.last_meetings), ...pickList(v.summaries), ...pickList(v.results)]
+      .filter((sm) => sm.sport_event && isClosed(sm.sport_event_status));
     const wins = [0, 0];
     const last = meetings
       .sort((x, y) => String(y.sport_event?.start_time || "").localeCompare(String(x.sport_event?.start_time || "")))
@@ -254,7 +258,7 @@ async function form(env, ctx, a, b) {
           winner: w,
         };
       });
-    h2h = { played: last.length, wins, last: last.slice(0, 5) };
+    h2h = { played: last.length, wins, last: last.slice(0, 5), keys: last.length ? undefined : Object.keys(v) };
   } catch {}
   return { found: true, players, h2h };
 }
