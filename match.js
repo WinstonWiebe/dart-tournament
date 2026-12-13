@@ -66,7 +66,7 @@
   }
 
   function render(el, ctx) {
-    const { match, rounds, ROUNDS, seedOf, pickFor, onPick } = ctx;
+    const { match, rounds, ROUNDS, seedOf } = ctx;
     const round = ROUNDS[match.r];
     const [A, B] = match.sides;
     const st = statusOf(match, round.bestOf);
@@ -110,7 +110,7 @@
       const empty = a == null && b == null;
       return `<div class="srow ${empty ? "empty" : ""}">
         <div class="sv ${lead === 0 ? "lead" : ""}">${a == null ? "—" : esc(a)}</div>
-        <div class="sl">${esc(label)}${empty && needsFeed ? `<small>needs live feed</small>` : ""}
+        <div class="sl">${esc(label)}${empty && needsFeed ? `<small>not available yet</small>` : ""}
           <div class="sbar"><span style="width:${pa}%"></span><span style="width:${100 - pa}%"></span></div>
         </div>
         <div class="sv ${lead === 1 ? "lead" : ""}">${b == null ? "—" : esc(b)}</div>
@@ -143,7 +143,7 @@
     } else {
       setsHtml = `<div class="nofeed">
         <b>Set-by-set and leg-by-leg scores will appear here.</b>
-        <p>Free sources only publish the final set score. Leg detail needs a live darts data feed, which can be connected later.</p>
+        <p>They show up once the match starts.</p>
       </div>`;
     }
 
@@ -174,7 +174,7 @@
     } else {
       throwsHtml = `<div class="nofeed">
         <b>Every throw of every leg will appear here.</b>
-        <p>For each visit: the three darts (like T20 · T20 · 20), the score and what's left. This also needs the live data feed.</p>
+        <p>For each visit: the three darts (like T20 · T20 · 20), the score and what's left.</p>
       </div>`;
     }
 
@@ -188,14 +188,9 @@
         <span class="ra">${x.avg != null ? "avg " + x.avg.toFixed(2) : ""}</span></li>`).join("")}</ol>`;
     };
 
-    // ---- Pick
-    const pick = pickFor(match);
-    const pickBtn = (s, i) => s.name
-      ? `<button class="pickbtn ${pick === s.name ? "on" : ""}" data-pick="${i}">${pick === s.name ? "Your pick: " : "Pick "}${esc(s.name)}</button>` : "";
-
     el.innerHTML = `
       <div class="mv-top">
-        <a class="back" href="#">← Back to bracket</a>
+        <a class="back" href="#">← Back to the bracket</a>
         <span class="mv-meta">${esc(round.name)} · Best of ${round.bestOf} sets${where}</span>
       </div>
       <section class="card scorecard">
@@ -207,8 +202,6 @@
             : `<div class="sc-score"><span class="${match.winner === A.name && A.name ? "w" : ""}">${score(match.scores[0])}</span><i>–</i><span class="${match.winner === B.name && B.name ? "w" : ""}">${score(match.scores[1])}</span><small>sets</small></div>`}
           ${side(B, 1)}
         </div>
-        ${!match.winner && (A.name || B.name) ? `<div class="picks">${pickBtn(A, 0)}${pickBtn(B, 1)}</div>` : ""}
-        ${match.winner && pick ? `<div class="pickresult ${pick === match.winner ? "right" : "wrong"}">${pick === match.winner ? "✓ You called it: " : "✗ You picked "}${esc(pick)}</div>` : ""}
       </section>
 
       <section class="card">
@@ -236,7 +229,6 @@
         </div>
       </section>`;
 
-    el.querySelectorAll("[data-pick]").forEach((b) => (b.onclick = () => onPick(match, match.sides[+b.dataset.pick])));
     el.querySelectorAll(".leg[data-set]").forEach((b) => (b.onclick = () => {
       selectedLeg = { key: match.id, set: +b.dataset.set, leg: +b.dataset.leg };
       render(el, ctx);

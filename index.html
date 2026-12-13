@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oche · World Darts Championship bracket</title>
-  <meta name="description" content="Oche: pick your winners for the PDC World Darts Championship and follow live results in an interactive 128-player bracket.">
-  <meta name="theme-color" content="#E4002B">
+  <title>Oche · World Darts Championship 2027</title>
+  <meta name="description" content="Oche: upcoming matches, favourites, live scores and results from the PDC World Darts Championship 2027.">
+  <meta name="theme-color" content="#0E1116">
   <link rel="icon" href="brand/mark.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="brand/mark.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="page-home">
   <section class="banner" aria-label="Oche">
     <svg class="board" viewBox="0 0 400 400" aria-hidden="true">
       <g fill="none" stroke="currentColor">
@@ -36,62 +36,43 @@
       </a>
       <div class="banner-text">
         <h1>World Championship 2027</h1>
-        <p>Pick every match. Follow every set.</p>
+        <p>Who's up next, who's favourite, and how it's going.</p>
       </div>
+      <nav class="banner-nav" aria-label="Main"><a href="./" aria-current="page">Home</a><a href="bracket.html">Bracket</a></nav>
     </div>
   </section>
 
-  <header class="toolbar">
-    <div class="controls">
-      <div class="seg" role="group" aria-label="Click mode">
-        <button id="modePredict" class="on" title="Click a player to pick them to win">Predict</button>
-        <button id="modeResult" title="Click a player to record them as the real winner (when the feed is slow)">Enter results</button>
+  <main class="home" id="home">
+    <section id="liveSec" class="hsec" hidden>
+      <h2><span class="dot" aria-hidden="true"></span>Live now</h2>
+      <div id="live" class="hlist"></div>
+    </section>
+
+    <section class="hsec">
+      <div class="hsec-head">
+        <h2>Up next</h2>
+        <a class="more" href="bracket.html">Full bracket →</a>
       </div>
-      <select id="view" aria-label="Section">
-        <option value="all">Whole draw</option>
-        <option value="0">1st quarter</option>
-        <option value="1">2nd quarter</option>
-        <option value="2">3rd quarter</option>
-        <option value="3">4th quarter</option>
-        <option value="finals">Quarter-finals on</option>
-      </select>
-      <label class="zoom">Zoom <input id="zoom" type="range" min="0.4" max="1.3" step="0.05" value="1"></label>
-      <button id="refresh">Refresh now</button>
-      <details class="menu">
-        <summary>More</summary>
-        <div class="menu-body">
-          <label>Wikipedia page
-            <input id="page" type="text" spellcheck="false">
-          </label>
-          <button id="savePage">Use this page</button>
-          <hr>
-          <button id="exportBtn">Export my picks</button>
-          <label class="filebtn">Import picks<input id="importFile" type="file" accept="application/json" hidden></label>
-          <hr>
-          <button id="clearPicks">Clear my picks</button>
-          <button id="clearManual">Clear entered results</button>
-          <button id="clearNames">Clear renamed players</button>
-          <p class="hint">Double-click a first-round name to rename it.</p>
-        </div>
-      </details>
+      <div id="upcoming" class="hlist"><p class="muted">Loading matches…</p></div>
+      <p class="fav-note">Favourites are based on this tournament's averages when both players have played, otherwise on seeding.</p>
+    </section>
+
+    <div class="hgrid">
+      <section class="hsec">
+        <h2>Latest results</h2>
+        <div id="recent" class="hlist compact"></div>
+      </section>
+      <section class="hsec">
+        <h2>Best averages so far</h2>
+        <ol id="averages" class="avglist"></ol>
+      </section>
     </div>
-    <div id="status" class="status">Loading…</div>
-  </header>
-
-  <div id="scoreboard" class="scoreboard"></div>
-
-  <main id="scroller">
-    <div id="bracket" class="bracket"></div>
   </main>
 
-  <main id="matchView" class="matchview" aria-live="polite"></main>
-
-  <footer>
-    Results are pulled from the Wikipedia article every 2 minutes. Your picks are saved in this browser only.
-  </footer>
+  <footer class="site-foot"><span>Oche</span><a href="bracket.html">Bracket</a><a href="brand/">Brand</a></footer>
 
   <script src="parser.js"></script>
-  <script src="match.js"></script>
-  <script src="app.js"></script>
+  <script src="core.js"></script>
+  <script src="home.js"></script>
 </body>
 </html>

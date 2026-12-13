@@ -4,8 +4,7 @@
 //   GET /api/status                -> { configured }
 //   GET /api/match?a=NAME&b=NAME   -> { found, status, detail } for the match between two players,
 //                                     oriented so player 0 is `a` (see match.js for the detail shape)
-//   GET /api/schedule              -> { live, upcoming, recent } matches for the home page, with
-//                                     Sportradar's win probabilities for upcoming matches where available
+//   GET /api/schedule              -> { live, upcoming, recent } matches for the home page
 
 import { buildDetail, buildStats } from "./sportradar.js";
 
@@ -136,18 +135,6 @@ async function matchDetail(env, ctx, a, b) {
   };
 }
 
-// Win probabilities for one match as [home, away] percentages, or null if Sportradar has none.
-async function probabilities(env, ctx, id) {
-  const data = await sr(env, ctx, `sport_events/${id}/probabilities.json`, 900);
-  const markets = data?.probabilities?.markets || data?.markets || [];
-  const market = markets.find((m) => /2.?way|winner/i.test(m.name || "")) || markets[0];
-  if (!market) return null;
-  const outs = market.outcomes || [];
-  const home = outs.find((o) => /home/i.test(o.name || "")), away = outs.find((o) => /away/i.test(o.name || ""));
-  if (!home || !away || home.probability == null || away.probability == null) return null;
-  return [+home.probability, +away.probability];
-}
-
 // Live, upcoming and recent matches for the home page.
 async function schedule(env, ctx) {
   const list = await summaries(env, ctx);
@@ -161,9 +148,9 @@ async function schedule(env, ctx) {
       start: s.sport_event?.start_time || null,
       players: [displayName(home.name), displayName(away.name)],
       sets: [st.home_score ?? null, st.away_score ?? null],
+      legs: (() => { const p = (st.period_scores || []).slice(-1)[0]; return p ? [p.home_score ?? 0, p.away_score ?? 0] : null; })(),
       status: st.status || null,
       winner: st.winner_id ? (st.winner_id === home.id ? 0 : st.winner_id === away.id ? 1 : null) : null,
-      prob: null,
     };
   };
   const withPlayers = list.filter((s) => (s.sport_event?.competitors || []).length === 2);
@@ -172,11 +159,5 @@ async function schedule(env, ctx) {
   const upcoming = withPlayers.filter((s) => !isLive(s.sport_event_status) && !isClosed(s.sport_event_status)).sort(byStart).slice(0, 16).map(shape);
   const recent = withPlayers.filter((s) => isClosed(s.sport_event_status)).sort(byStart).reverse().slice(0, 8).map(shape);
 
-  // Probabilities for the next matches. Stop at the first failure (e.g. not included in the plan).
-  let probError = null;
-  for (const m of upcoming.slice(0, 8)) {
-    try { m.prob = await probabilities(env, ctx, m.id); }
-    catch (e) { probError = String(e.message || e); break; }
-  }
-  return { live, upcoming, recent, probError };
+  return { live, upcoming, recent };
 }
