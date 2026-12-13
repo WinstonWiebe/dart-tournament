@@ -5,6 +5,8 @@
 //   GET /api/match?a=NAME&b=NAME   -> { found, status, detail } for the match between two players,
 //                                     oriented so player 0 is `a` (see match.js for the detail shape)
 //   GET /api/schedule              -> { live, upcoming, recent } matches for the home page
+//   GET /api/forms?p=A|B|C         -> { forms: { name: {played, won, avg, statMatches} | null }, pending: [names] }
+//                                     short form for many players (home page favourites); fetches a few at a time
 //   GET /api/form?a=NAME&b=NAME    -> each player's form over their recent matches in all events,
 //                                     plus head-to-head, for previews of matches not yet played
 
@@ -25,6 +27,11 @@ export default {
         return json(await matchDetail(env, ctx, a, b), 15);
       }
       if (url.pathname === "/api/schedule") return json(await schedule(env, ctx), 30);
+      if (url.pathname === "/api/forms") {
+        const names = (url.searchParams.get("p") || "").split("|").map((x) => x.trim()).filter(Boolean).slice(0, 40);
+        const out = await formsFor(env, ctx, names);
+        return json(out, out.pending.length ? 0 : 1800);
+      }
       if (url.pathname === "/api/form") {
         const a = url.searchParams.get("a") || "", b = url.searchParams.get("b") || "";
         if (!a || !b) return json({ error: "a and b are required" }, 0, 400);
@@ -59,12 +66,13 @@ function json(body, maxAge = 0, status = 200) {
 // Fetch from Sportradar, cached at Cloudflare's edge for `ttl` seconds to save the API quota.
 // Network calls are spaced at least 1.1 s apart, as trial keys allow one request a second.
 let lastCall = 0;
-async function sr(env, ctx, path, ttl) {
+async function sr(env, ctx, path, ttl, cacheOnly = false) {
   const clean = `${BASE}/${level(env)}/v2/en/${path}`;
   const cache = caches.default;
   const cacheKey = new Request(clean);
   const hit = await cache.match(cacheKey);
   if (hit) return hit.json();
+  if (cacheOnly) return undefined;
   const wait = lastCall + 1100 - Date.now();
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   lastCall = Date.now();
@@ -233,7 +241,7 @@ async function form(env, ctx, a, b) {
   if (!ids[0] || !ids[1]) return { found: false };
   const players = [];
   for (const id of ids) {
-    const { summaries: sms = [] } = await sr(env, ctx, `competitors/${id}/summaries.json`, 21600);
+    const { summaries: sms = [] } = await sr(env, ctx, `competitors/${id}/summaries.json`, FORM_TTL);
     players.push(playerForm(sms, id));
   }
   let h2h = null;
@@ -261,4 +269,27 @@ async function form(env, ctx, a, b) {
     h2h = { played: last.length, wins, last: last.slice(0, 5) };
   } catch {}
   return { found: true, players, h2h };
+}
+
+const FORM_TTL = 43200; // a player's match list is kept for 12 hours
+
+// Short form for many players. Players already cached are free; the rest are fetched
+// a few per request (the API allows one call a second) and reported as pending.
+async function formsFor(env, ctx, names) {
+  const list = await summaries(env, ctx);
+  const forms = {}, pending = [];
+  const started = Date.now();
+  for (const name of names) {
+    const id = competitorId(list, name);
+    if (!id) { forms[name] = null; continue; }
+    const path = `competitors/${id}/summaries.json`;
+    let data = await sr(env, ctx, path, FORM_TTL, true);
+    if (!data) {
+      if (Date.now() - started > 8000) { pending.push(name); continue; }
+      try { data = await sr(env, ctx, path, FORM_TTL); } catch { pending.push(name); continue; }
+    }
+    const f = playerForm(data.summaries || [], id);
+    forms[name] = { played: f.played, won: f.won, avg: f.avg, statMatches: f.statMatches };
+  }
+  return { forms, pending };
 }

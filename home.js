@@ -8,6 +8,7 @@
   const $ = (id) => document.getElementById(id);
   let feed = Oche.cached();
   let sched = null;
+  let forms = {};
 
   // Sportradar and Wikipedia spell some names differently; match on letters only.
   function wikiName(name) {
@@ -75,7 +76,7 @@
         if (k !== lastDay) { html += `<h3 class="hday">${esc(dayLabel(it.start))}</h3>`; lastDay = k; }
       }
       const l = link(rounds, it.a, it.b);
-      const fav = Oche.favourite(feed, rounds, wikiName(it.a), wikiName(it.b));
+      const fav = Oche.favourite(feed, rounds, wikiName(it.a), wikiName(it.b), forms);
       html += `<a class="hcard" href="${l.href}">
         <div class="hmeta"><span class="htime">${it.start ? esc(timeOf(it.start)) : ""}</span><span>${esc(l.round)}</span></div>
         ${player(it.a, 0, fav)}
@@ -133,9 +134,24 @@
     try {
       const res = await fetch("/api/schedule", { cache: "no-store" });
       const data = await res.json();
-      if (data && Array.isArray(data.upcoming)) { sched = data; render(); }
+      if (data && Array.isArray(data.upcoming)) { sched = data; render(); loadForms(); }
     } catch {}
   }
+  // Recent form for everyone in the upcoming matches; the Worker fetches a few players per call.
+  let formTimer = null;
+  async function loadForms(tries = 0) {
+    clearTimeout(formTimer);
+    const names = [...new Set((sched.upcoming || []).flatMap((m) => m.players))].filter((n) => !(n in forms));
+    if (!names.length) return;
+    try {
+      const res = await fetch("/api/forms?p=" + encodeURIComponent(names.join("|")));
+      const data = await res.json();
+      for (const [n, f] of Object.entries(data.forms || {})) forms[wikiName(n)] = f;
+      render();
+      if ((data.pending || []).length && tries < 8) formTimer = setTimeout(() => loadForms(tries + 1), 1500);
+    } catch {}
+  }
+
   async function loadFeed() {
     try { feed = await Oche.fetchFeed(); render(); } catch {}
   }

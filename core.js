@@ -98,10 +98,17 @@
     return out;
   }
 
-  // Who's favourite, and why, from real information only:
+  // Who's favourite, and why, from real information only. In order:
+  // form over the last 12 months (if `forms` has at least 3 matches with stats for both),
   // tournament averages if both have played, otherwise seeding. Returns { side, reason } or null.
-  function favourite(feed, rounds, a, b) {
+  function favourite(feed, rounds, a, b, forms) {
     const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+    const fa = forms && forms[a], fb = forms && forms[b];
+    if (fa && fb && fa.avg && fb.avg && fa.statMatches >= 3 && fb.statMatches >= 3 && Math.abs(fa.avg - fb.avg) >= 1) {
+      const side = fa.avg > fb.avg ? 0 : 1;
+      const [hi, lo] = side ? [fb.avg, fa.avg] : [fa.avg, fb.avg];
+      return { side, reason: `Better form: ${hi.toFixed(2)} v ${lo.toFixed(2)} average over the last 12 months`, form: true };
+    }
     const av = [averages(rounds, a), averages(rounds, b)];
     if (av[0].length && av[1].length) {
       const ma = mean(av[0]), mb = mean(av[1]);
