@@ -75,6 +75,7 @@ function normName(n) {
   return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+let lastPick = null; // for debug output
 async function currentSeason(env, ctx) {
   if (env.SPORTRADAR_SEASON_ID) return env.SPORTRADAR_SEASON_ID;
   const { competitions = [] } = await sr(env, ctx, "competitions.json", 86400);
@@ -83,6 +84,7 @@ async function currentSeason(env, ctx) {
   const { seasons = [] } = await sr(env, ctx, `competitions/${comp.id}/seasons.json`, 86400);
   if (!seasons.length) throw new Error("No seasons found for " + comp.name);
   seasons.sort((x, y) => String(y.start_date || y.year || "").localeCompare(String(x.start_date || x.year || "")));
+  lastPick = { competition: comp, seasons: seasons.slice(0, 5) };
   return seasons[0].id;
 }
 
@@ -94,7 +96,19 @@ async function matchDetail(env, ctx, a, b, debug) {
     const names = (s.sport_event?.competitors || []).map((c) => normName(c.name));
     return names.includes(na) && names.includes(nb);
   });
-  if (!summary) return { found: false, season };
+  if (!summary) {
+    const out = { found: false, season };
+    if (debug) out.debug = {
+      picked: lastPick,
+      matchCount: summaries.length,
+      sample: summaries.slice(0, 15).map((s) => ({
+        id: s.sport_event?.id, start: s.sport_event?.start_time,
+        names: (s.sport_event?.competitors || []).map((c) => c.name),
+        status: s.sport_event_status?.status,
+      })),
+    };
+    return out;
+  }
 
   const comps = summary.sport_event.competitors || [];
   const homeIsA = normName((comps.find((c) => c.qualifier === "home") || comps[0]).name) === na;
