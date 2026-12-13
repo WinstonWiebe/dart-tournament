@@ -83,9 +83,14 @@ async function currentSeason(env, ctx) {
   if (!comp) throw new Error("PDC World Championship not found in Sportradar competitions");
   const { seasons = [] } = await sr(env, ctx, `competitions/${comp.id}/seasons.json`, 86400);
   if (!seasons.length) throw new Error("No seasons found for " + comp.name);
-  seasons.sort((x, y) => String(y.start_date || y.year || "").localeCompare(String(x.start_date || x.year || "")));
-  lastPick = { competition: comp, seasons: seasons.slice(0, 5) };
-  return seasons[0].id;
+  // The season running today; otherwise the latest one that has started (Sportradar lists future seasons early).
+  const today = new Date().toISOString().slice(0, 10);
+  seasons.sort((x, y) => String(y.start_date || "").localeCompare(String(x.start_date || "")));
+  const pick = seasons.find((x) => x.start_date && x.start_date <= today && (!x.end_date || today <= x.end_date))
+    || seasons.find((x) => x.start_date && x.start_date <= today)
+    || seasons[seasons.length - 1];
+  lastPick = { competition: comp, season: pick };
+  return pick.id;
 }
 
 async function matchDetail(env, ctx, a, b, debug) {
