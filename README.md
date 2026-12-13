@@ -17,7 +17,7 @@ Everything you change is saved in your browser only.
 ## Match pages
 Click **›** on any match to open its page (`#match-ROUND-MATCH`, e.g. `#match-0-0`). It shows the set score, three-dart averages, a stats comparison, and each player's earlier results, all from Wikipedia.
 
-Set-by-set, leg-by-leg and throw-by-throw detail comes from Sportradar's Darts API through the Worker in `worker/index.js` (mapping in `worker/sportradar.js`), which keeps the API key on the server. To switch it on, add a **Secret** named `SPORTRADAR_API_KEY` (or `sport-api`) to the `dart-tournament` Worker in the Cloudflare dashboard (Settings → Variables and Secrets). Set `SPORTRADAR_ACCESS_LEVEL` in `wrangler.jsonc` to `trial` or `production` to match your plan. Check it with `/api/status`, and see Sportradar's raw data for a match with `/api/match?a=Luke%20Littler&b=Christian%20Kist&debug=1`.
+Set-by-set, leg-by-leg and throw-by-throw detail comes from Sportradar's Darts API through the Worker in `worker/index.js` (mapping in `worker/sportradar.js`), which keeps the API key on the server. To switch it on, add a **Secret** named `SPORTRADAR_API_KEY` (or `sport-api`) to the `dart-tournament` Worker in the Cloudflare dashboard (Settings → Variables and Secrets). Set `SPORTRADAR_ACCESS_LEVEL` in `wrangler.jsonc` to `trial` or `production` to match your plan. Check it with `/api/status`.
 
 ## Running it
 No build step is needed. Open `index.html` in a browser. Pushing to `main` deploys to Cloudflare automatically.
