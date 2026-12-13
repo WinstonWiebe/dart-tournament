@@ -360,3 +360,16 @@ input.rename { flex: 1; min-width: 0; font: inherit; font-size: 16px; padding: 0
   .banner .board { width: 240px; height: 240px; right: -90px; }
   .toolbar { padding: 10px 16px; }
 }
+
+/* Match preview: form and head-to-head */
+.formlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.formlist li { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.formlist li:last-child { border-bottom: 0; }
+.wl { width: 30px; height: 26px; border-radius: 5px; display: inline-flex; align-items: center; justify-content: center; font: 700 14px var(--head); background: var(--band); color: var(--muted); }
+.wl.w { background: var(--text); color: var(--bg); }
+.wl.l { background: var(--band); color: var(--muted); }
+.fo { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fo small { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.fs { font: 700 17px var(--head); font-variant-numeric: tabular-nums; }
+.sub-h { margin: 22px 0 8px; font: 700 18px var(--head); text-transform: uppercase; letter-spacing: .5px; }
+.h2h-sum { margin: 0 0 8px; font-size: 16px; }

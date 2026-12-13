@@ -258,7 +258,7 @@ async function form(env, ctx, a, b) {
           winner: w,
         };
       });
-    h2h = { played: last.length, wins, last: last.slice(0, 5), keys: last.length ? undefined : Object.keys(v) };
+    h2h = { played: last.length, wins, last: last.slice(0, 5) };
   } catch {}
   return { found: true, players, h2h };
 }

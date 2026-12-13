@@ -178,6 +178,50 @@
       </div>`;
     }
 
+    // ---- Preview: form over the last 12 months in all events, and head-to-head
+    const preview = !match.winner && !match.live && A.actual && B.actual && (match.scores[0] == null && match.scores[1] == null);
+    let formHtml = "";
+    if (preview) {
+      const f = ctx.form;
+      if (!f || f.state === "loading") formHtml = `<p class="muted">Loading form…</p>`;
+      else if (f.state !== "ok") formHtml = `<div class="nofeed"><b>Form isn't available for these players.</b></div>`;
+      else {
+        const [fa, fb] = f.data.players;
+        const pct = (x) => (x && x.played ? Math.round((x.won / x.played) * 100) : null);
+        const fx = (v, d = 1) => (v == null ? null : (+v).toFixed(d));
+        const frows = [
+          ["Three-dart average", fx(fa.avg, 2), fx(fb.avg, 2), true, false],
+          ["Matches won", pct(fa) == null ? null : pct(fa) + "%", pct(fb) == null ? null : pct(fb) + "%", true, false],
+          ["180s per match", fx(fa.n180PerMatch), fx(fb.n180PerMatch), true, false],
+          ["Checkout %", fx(fa.coPct), fx(fb.coPct), true, false],
+          ["Highest checkout", fa.hiCo, fb.hiCo, true, false],
+        ];
+        const month = (d) => (d ? new Date(d).toLocaleDateString([], { month: "short", year: "numeric" }) : "");
+        const day = (d) => (d ? new Date(d).toLocaleDateString([], { day: "numeric", month: "short" }) : "");
+        const sample = (x, s) => `${esc(nameOf(s))}: ${x.played ? `${x.won} of ${x.played} matches won since ${esc(month(x.since))}` : "no matches in the last 12 months"}`;
+        const recent = (x) => x.recent.length ? `<ol class="formlist">${x.recent.map((r) => `<li>
+            <span class="wl ${r.won ? "w" : r.won === false ? "l" : ""}">${r.won ? "W" : r.won === false ? "L" : "–"}</span>
+            <span class="fo">${esc(r.opponent)}<small>${esc(r.event.replace(/^PDC\s+/, ""))} · ${esc(day(r.date))}</small></span>
+            <span class="fs">${r.score ? esc(r.score[0]) + "–" + esc(r.score[1]) : ""}</span></li>`).join("")}</ol>`
+          : `<p class="muted">No recent matches.</p>`;
+        const h = f.data.h2h;
+        const h2h = !h ? "" : `<h3 class="sub-h">Head to head</h3>` + (h.played
+          ? `<p class="h2h-sum"><b>${esc(nameOf(A))} ${h.wins[0]}</b> – <b>${h.wins[1]} ${esc(nameOf(B))}</b> <span class="muted">in ${h.played} meeting${h.played === 1 ? "" : "s"}</span></p>
+             <ol class="formlist">${h.last.map((m) => `<li><span class="wl ${m.winner === 0 ? "w" : m.winner === 1 ? "l" : ""}">${m.winner === 0 ? esc(initials(A.name)) : m.winner === 1 ? esc(initials(B.name)) : "–"}</span>
+               <span class="fo">${esc(m.event.replace(/^PDC\s+/, ""))}<small>${esc(day(m.date))} ${m.date ? new Date(m.date).getFullYear() : ""}</small></span>
+               <span class="fs">${esc(m.score[0] ?? "")}–${esc(m.score[1] ?? "")}</span></li>`).join("")}</ol>`
+          : `<p class="muted">They haven't met in Sportradar's records.</p>`);
+        formHtml = `<div class="stats-head"><span>${esc(nameOf(A))}</span><span>${esc(nameOf(B))}</span></div>
+          ${frows.map(statRow).join("")}
+          <p class="muted feednote">${sample(fa, A)}. ${sample(fb, B)}. Covers PDC events Sportradar tracks, over the last 12 months.</p>
+          <div class="roads">
+            <div><h3>${esc(nameOf(A))}: last 5</h3>${recent(fa)}</div>
+            <div><h3>${esc(nameOf(B))}: last 5</h3>${recent(fb)}</div>
+          </div>
+          ${h2h}`;
+      }
+    }
+
     // ---- Road to this match
     const road = (s) => {
       const list = roadTo(s.actual ? s.name : "", match, rounds);
@@ -204,7 +248,14 @@
         </div>
       </section>
 
+      ${preview ? `<section class="card">
+        <h2>Form this season</h2>
+        ${formHtml}
+      </section>
       <section class="card">
+        <h2>Match stats</h2>
+        <div class="nofeed"><b>Live stats, every leg and every throw appear here once the match starts.</b></div>
+      </section>` : `<section class="card">
         <h2>Match stats</h2>
         <div class="stats-head"><span>${esc(nameOf(A))}</span><span>${esc(nameOf(B))}</span></div>
         ${rows.map(statRow).join("")}
@@ -219,7 +270,7 @@
       <section class="card">
         <h2>Throw by throw</h2>
         ${throwsHtml}
-      </section>
+      </section>`}
 
       <section class="card">
         <h2>Road to this match</h2>

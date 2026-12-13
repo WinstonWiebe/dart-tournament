@@ -64,6 +64,23 @@
     render();
   }
 
+  // ---- Form over the last 12 months, for previews of matches not yet played ----
+  const forms = {};
+  async function loadForm(match) {
+    const [A, B] = match.sides;
+    if (!A.actual || !B.actual || match.winner || match.live || location.protocol === "file:") return;
+    if (forms[match.id]) return;
+    forms[match.id] = { state: "loading" };
+    try {
+      const res = await fetch(`/api/form?a=${encodeURIComponent(A.name)}&b=${encodeURIComponent(B.name)}`);
+      const data = await res.json();
+      forms[match.id] = data.found ? { state: "ok", data } : { state: "none" };
+    } catch {
+      forms[match.id] = { state: "none" };
+    }
+    render();
+  }
+
   function renderRoute(rounds) {
     const m = location.hash.match(/^#match-(\d+)-(\d+)$/);
     const match = m && rounds[+m[1]] && rounds[+m[1]][+m[2]];
@@ -73,6 +90,7 @@
     const lv = live[match.id];
     if (lv && lv.detail) match.detail = lv.detail;
     loadLive(match);
+    loadForm(match);
     if (lv && lv.live) liveTimer = setTimeout(render, 30000);
     MatchPage.render($("matchView"), {
       match, rounds, ROUNDS,
@@ -80,6 +98,7 @@
         lv.error === "not_found" ? "Leg and throw detail isn't available for this match yet." :
         lv.error ? "Leg and throw detail couldn't be loaded." : "",
       seedOf: (n) => Oche.seedOf(feed, n),
+      form: forms[match.id],
     });
   }
 
