@@ -5,6 +5,8 @@
 //   GET /api/match?a=NAME&b=NAME   -> { found, status, detail } for the match between two players,
 //                                     oriented so player 0 is `a` (see match.js for the detail shape)
 //   GET /api/schedule              -> { live, upcoming, recent } matches for the home page
+//   GET /api/form?a=NAME&b=NAME    -> each player's form over their recent matches in all events,
+//                                     plus head-to-head, for previews of matches not yet played
 
 import { buildDetail, buildStats } from "./sportradar.js";
 
@@ -23,6 +25,11 @@ export default {
         return json(await matchDetail(env, ctx, a, b), 15);
       }
       if (url.pathname === "/api/schedule") return json(await schedule(env, ctx), 30);
+      if (url.pathname === "/api/form") {
+        const a = url.searchParams.get("a") || "", b = url.searchParams.get("b") || "";
+        if (!a || !b) return json({ error: "a and b are required" }, 0, 400);
+        return json(await form(env, ctx, a, b), 3600);
+      }
       return json({ error: "not_found" }, 0, 404);
     } catch (e) {
       return json({ found: false, error: String(e.message || e) }, 0, 502);
@@ -160,4 +167,94 @@ async function schedule(env, ctx) {
   const recent = withPlayers.filter((s) => isClosed(s.sport_event_status)).sort(byStart).reverse().slice(0, 8).map(shape);
 
   return { live, upcoming, recent };
+}
+
+// ---- Form across all events, for match previews ----
+
+function competitorId(list, name) {
+  const n = normName(name);
+  for (const sm of list) for (const c of sm.sport_event?.competitors || []) if (normName(c.name) === n) return c.id;
+  return null;
+}
+
+// One player's record over the matches Sportradar lists for them (all events, most recent first).
+function playerForm(summaries, id) {
+  const done = summaries
+    .filter((sm) => isClosed(sm.sport_event_status) && (sm.sport_event?.competitors || []).some((c) => c.id === id))
+    .sort((x, y) => String(y.sport_event?.start_time || "").localeCompare(String(x.sport_event?.start_time || "")));
+  let won = 0, avgSum = 0, avgN = 0, n180 = 0, n180Matches = 0, hiCo = null, co = 0, coTries = 0;
+  const recent = [];
+  for (const sm of done) {
+    const st = sm.sport_event_status || {};
+    const comps = sm.sport_event.competitors || [];
+    const me = comps.find((c) => c.id === id), opp = comps.find((c) => c.id !== id) || {};
+    const win = st.winner_id ? st.winner_id === id : null;
+    if (win) won++;
+    const mine = me.qualifier === "home" ? [st.home_score, st.away_score] : [st.away_score, st.home_score];
+    if (recent.length < 5) {
+      recent.push({
+        date: sm.sport_event.start_time || null,
+        event: sm.sport_event.sport_event_context?.competition?.name || "",
+        opponent: displayName(opp.name),
+        score: mine[0] != null ? mine : null,
+        won: win,
+      });
+    }
+    const stats = (sm.statistics?.totals?.competitors || []).find((c) => c.id === id)?.statistics;
+    if (!stats) continue;
+    const num = (v) => (v == null || v === "" || isNaN(+v) ? null : +v);
+    const avg = num(stats.average_3_darts), t = num(stats.scores_180s), h = num(stats.highest_checkout);
+    const c = num(stats.checkouts), pct = num(stats.checkout_percentage);
+    if (avg) { avgSum += avg; avgN++; }
+    if (t != null) { n180 += t; n180Matches++; }
+    if (h != null && (hiCo == null || h > hiCo)) hiCo = h;
+    if (c != null && pct) { co += c; coTries += c / (pct / 100); }
+  }
+  const first = done[done.length - 1]?.sport_event?.start_time || null;
+  return {
+    played: done.length,
+    won,
+    since: first,
+    statMatches: avgN,
+    avg: avgN ? Math.round((avgSum / avgN) * 100) / 100 : null,
+    n180,
+    n180PerMatch: n180Matches ? Math.round((n180 / n180Matches) * 10) / 10 : null,
+    hiCo,
+    coPct: coTries ? Math.round((co / coTries) * 1000) / 10 : null,
+    recent,
+  };
+}
+
+async function form(env, ctx, a, b) {
+  const list = await summaries(env, ctx);
+  const ids = [competitorId(list, a), competitorId(list, b)];
+  if (!ids[0] || !ids[1]) return { found: false };
+  const players = [];
+  for (const id of ids) {
+    const { summaries: sms = [] } = await sr(env, ctx, `competitors/${id}/summaries.json`, 21600);
+    players.push(playerForm(sms, id));
+  }
+  let h2h = null;
+  try {
+    const { last_meetings, summaries: sms } = await sr(env, ctx, `competitors/${ids[0]}/versus/${ids[1]}/summaries.json`, 21600);
+    const meetings = (last_meetings?.results || sms || []).filter((sm) => isClosed(sm.sport_event_status));
+    const wins = [0, 0];
+    const last = meetings
+      .sort((x, y) => String(y.sport_event?.start_time || "").localeCompare(String(x.sport_event?.start_time || "")))
+      .map((sm) => {
+        const st = sm.sport_event_status || {};
+        const home = (sm.sport_event.competitors || []).find((c) => c.qualifier === "home") || {};
+        const aHome = home.id === ids[0];
+        const w = st.winner_id === ids[0] ? 0 : st.winner_id === ids[1] ? 1 : null;
+        if (w != null) wins[w]++;
+        return {
+          date: sm.sport_event.start_time || null,
+          event: sm.sport_event.sport_event_context?.competition?.name || "",
+          score: [aHome ? st.home_score : st.away_score, aHome ? st.away_score : st.home_score],
+          winner: w,
+        };
+      });
+    h2h = { played: last.length, wins, last: last.slice(0, 5) };
+  } catch {}
+  return { found: true, players, h2h };
 }
