@@ -37,6 +37,8 @@
       if (!x) return;
       if (x.avg != null) s[i].avg = x.avg;
       if (x.n180 != null) s[i].n180 = x.n180;
+      if (x.n140 != null) s[i].n140 = x.n140;
+      if (x.n100 != null) s[i].n100 = x.n100;
       if (x.hiCo != null) s[i].hiCo = x.hiCo;
       if (x.coPct != null) s[i].coPct = x.coPct;
     });

@@ -6,6 +6,8 @@
 //                                           with detail oriented so player 0 is `a` (see match.js for its shape)
 //   GET /api/match?a=..&b=..&debug=1     -> also returns Sportradar's raw summary and timeline, to check the mapping
 
+import { buildDetail, buildStats } from "./sportradar.js";
+
 const BASE = "https://api.sportradar.com/darts";
 
 export default {
@@ -139,90 +141,3 @@ async function matchDetail(env, ctx, a, b, debug) {
   if (debug) out.raw = { summary, timeline };
   return out;
 }
-
-// Turn Sportradar's timeline into { sets: [ { score, legs: [ { winner, first, visits } ] } ] }.
-function buildDetail(timeline, status, side) {
-  const sets = [];
-  // Set scores (legs per set) from the period scores, oriented to a/b.
-  for (const p of status.period_scores || []) {
-    const i = (p.number || sets.length + 1) - 1;
-    sets[i] = sets[i] || { legs: [] };
-    const h = p.home_score ?? 0, w = p.away_score ?? 0;
-    sets[i].score = side("home") === 0 ? [h, w] : [w, h];
-  }
-  const events = (timeline && (timeline.timeline || timeline.events)) || [];
-  let si = 0, leg = null, visit = null;
-  const left = [501, 501];
-  const set = () => (sets[si] = sets[si] || { legs: [] });
-  const newLeg = () => {
-    leg = { winner: null, first: null, visits: [] };
-    set().legs.push(leg);
-    left[0] = left[1] = 501;
-    visit = null;
-  };
-
-  for (const ev of events) {
-    const type = String(ev.type || "");
-    if (/period_start|set_start/.test(type)) {
-      const n = ev.period || ev.period_number || ev.number;
-      si = n ? n - 1 : sets[si] && sets[si].legs.length ? si + 1 : si;
-      leg = null;
-      continue;
-    }
-    if (/leg_start/.test(type)) { newLeg(); continue; }
-
-    const isDart = type === "dart" || ev.dart_score != null || ev.dart_score_total != null;
-    if (isDart) {
-      const p = side(ev.competitor);
-      if (p == null) continue;
-      if (!leg) newLeg();
-      if (leg.first == null) leg.first = p;
-      const mult = ev.dart_score_multiplier ?? ev.multiplier ?? 1;
-      const base = ev.dart_score ?? ev.score ?? 0;
-      const total = ev.dart_score_total ?? base * mult;
-      const label = base === 25 ? (mult === 2 ? "BULL" : "25") : base === 0 ? "0" : (mult === 3 ? "T" : mult === 2 ? "D" : "") + base;
-      if (!visit || visit.p !== p || visit.darts.length >= 3 || visit.done) {
-        visit = { p, darts: [], score: 0, left: left[p], start: left[p], done: false };
-        leg.visits.push(visit);
-      }
-      visit.darts.push(label);
-      visit.score += total;
-      visit.left = visit.start - visit.score;
-      if (ev.is_bust) { visit.score = 0; visit.left = visit.start; visit.done = true; }
-      if (ev.is_gameshot || ev.is_checkout || visit.left === 0) { visit.left = 0; visit.done = true; leg.winner = p; }
-      left[p] = visit.left;
-      if (leg.winner != null) leg = null; // next dart starts a new leg
-      continue;
-    }
-
-    // Leg won without dart detail: a score change naming the competitor.
-    if (/score_change|leg_won|leg_end/.test(type) && ev.competitor) {
-      const p = side(ev.competitor);
-      if (leg && leg.winner == null) { leg.winner = p; leg = null; }
-      else if (!leg && p != null) { newLeg(); leg.winner = p; leg = null; }
-    }
-  }
-  for (const s of sets) if (s) for (const l of s.legs) for (const v of l.visits) { delete v.start; delete v.done; }
-  return { sets: sets.filter(Boolean) };
-}
-
-// Per-player statistics Sportradar provides, if any, oriented to a/b.
-function buildStats(src, comps, side) {
-  const list = src?.statistics?.totals?.competitors || src?.statistics?.competitors || [];
-  if (!list.length) return null;
-  const out = [null, null];
-  for (const c of list) {
-    const q = c.qualifier || (comps.find((x) => x.id === c.id) || {}).qualifier;
-    const p = side(q);
-    if (p == null) continue;
-    const s = c.statistics || c;
-    out[p] = {
-      avg: num(s.average_3_darts ?? s.average),
-      n180: num(s.thrown_180 ?? s.scores_180),
-      hiCo: num(s.highest_checkout),
-      coPct: num(s.checkout_percentage),
-    };
-  }
-  return out;
-}
-const num = (v) => (v == null || v === "" || isNaN(+v) ? null : +v);
