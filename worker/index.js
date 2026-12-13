@@ -14,7 +14,7 @@ export default {
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
     try {
       if (url.pathname === "/api/status") {
-        return json({ configured: !!apiKey(env), accessLevel: level(env) }, 60);
+        return json({ configured: !!apiKey(env), accessLevel: level(env), variables: varNames(env) }, 0);
       }
       if (url.pathname === "/api/match") {
         if (!apiKey(env)) return json({ found: false, error: "not_configured" }, 60);
@@ -31,7 +31,17 @@ export default {
 
 const level = (env) => env.SPORTRADAR_ACCESS_LEVEL || "trial";
 // The key's secret name: SPORTRADAR_API_KEY, or "sport-api" as it was added in the dashboard.
-const apiKey = (env) => env.SPORTRADAR_API_KEY || env["sport-api"] || "";
+// Matched loosely (case, spaces and punctuation ignored) in case the name was typed slightly differently.
+function apiKey(env) {
+  if (env.SPORTRADAR_API_KEY) return String(env.SPORTRADAR_API_KEY).trim();
+  for (const [k, v] of Object.entries(env)) {
+    const n = k.toLowerCase().replace(/[^a-z]/g, "");
+    if ((n === "sportapi" || n === "sportradarapikey" || n === "sportradarkey") && typeof v === "string" && v.trim()) return v.trim();
+  }
+  return "";
+}
+// Names (never values) of the variables this Worker can see, to help set it up.
+const varNames = (env) => Object.keys(env).filter((k) => k !== "ASSETS");
 
 function json(body, maxAge = 0, status = 200) {
   return new Response(JSON.stringify(body), {
