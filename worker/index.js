@@ -99,7 +99,7 @@ async function currentSeason(env, ctx) {
   return pick.id;
 }
 
-const isLive = (st) => /live|inprogress|started/i.test(String(st?.status || ""));
+const isLive = (st) => /^(live|inprogress|in_progress|interrupted|suspended)$/i.test(String(st?.status || ""));
 const isClosed = (st) => /closed|ended|complete/i.test(String(st?.status || ""));
 
 async function summaries(env, ctx) {
